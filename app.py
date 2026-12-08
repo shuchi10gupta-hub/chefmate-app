@@ -4,18 +4,16 @@ from models import get_conn, init_db
 
 app = Flask(__name__)
 
-
-# Initialize DS on first run
+# Initialize the SQLite db on first run
 init_db()
-
-
-app.route("/")(lambda: None)
 
 
 @app.route("/", methods=["GET"])
 def index():
     conn = get_conn()
-    recipes = conn.execute("SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes").fetchall()
+    recipes = conn.execute(
+        "SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes"
+    ).fetchall()
     conn.close()
     return render_template("index.html", recipes=recipes)
 
@@ -42,7 +40,7 @@ def add_recipe():
     return redirect(url_for("index"))
 
 
-app.route("/delete/", methods=["POST"])
+@app.route("/delete/", methods=["POST"])
 def delete_recipe():
     recipe_id = request.form.get("id")
     conn = get_conn()
