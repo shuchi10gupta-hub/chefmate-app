@@ -1,0 +1,72 @@
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 20px;
+  color: #111;
+}
+
+a1, h2 {
+  margin-bottom: 10px;
+}
+
+.top-actions a {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #333;
+  text-decoration: none;
+  color: #111;
+}
+
+.top-actions a:hover {
+  background: #f2f2f2;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  vertical-align: top;
+}
+
+th {
+  background: #f8f8f8;
+}
+
+cell-pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+form {
+  max-width: 650px;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #333;
+  background: white;
+  cursor: pointer;
+}
+
+button.delete {
+  border-color: #a00;
+  color: #a00;
+}
