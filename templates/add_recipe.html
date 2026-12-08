@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add Recipe - Chefmate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <h1>Add a Recipe</h1>
+    <p><a href="{{ url_for('index') }}">Back to list</a></p>
+
+    <form method="post" action="{{ url_for('add_recipe') }}">
+      <label>Title</label>
+      <input type="text" name="title" />
+
+      <label>Ingredients</label>
+      <textarea name="ingredients" rows="6"></textarea>
+
+      <label>Instructions</label>
+      <textarea name="instructions" rows="8"></textarea>
+
+      <label>Prep Time (minutes)</label>
+      <input type="number" name="prep_time_minutes" />
+
+      <button type="submit">Add Recipe</button>
+    </form>
+  </body>
+</html>
