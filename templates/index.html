@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chefmate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <h1>Chefmate</h1>
+
+    <p class="top-actions">
+      <a href="{{ url_for('add_recipe_form') }}">Add a recipe</a>
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Ingredients</th>
+          <th>Instructions</th>
+          <th>Prep Time (min)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recipes %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['title'] }}</td>
+          <td><pre class="cell-pre">{{ r'ingredients'] }}</pre></td>
+          <td><pre class="cell-pre">{{ r['instructions'] }}</pre></td>
+          <td>{{ r['prep_time_minutes'] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_recipe') }}">
+              <input type="hidden" name="id" value="{{ r['id'] }}" />
+              <button type="submit" class="delete">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>
