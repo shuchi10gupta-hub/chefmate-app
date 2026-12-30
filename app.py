@@ -10,12 +10,23 @@ init_db()
 
 @app.route("/", methods=["GET"])
 def index():
+    q = request.args.get("q", "")
+    sql = "SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes"
+    params = ()
+    if q.strip():
+        # Escape the LIKE wildcards (and the escape character) so they match literally.
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
+        sql += (
+            " WHERE LOWER(title) LIKE LOWER(?) ESCAPE '\\'"
+            " OR LOWER(ingredients) LIKE LOWER(?) ESCAPE '\\'"
+        )
+        params = (pattern, pattern)
+
     conn = get_conn()
-    recipes = conn.execute(
-        "SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes"
-    ).fetchall()
+    recipes = conn.execute(sql, params).fetchall()
     conn.close()
-    return render_template("index.html", recipes=recipes)
+    return render_template("index.html", recipes=recipes, q=q)
 
 
 @app.route("/add", methods=["GET"])
