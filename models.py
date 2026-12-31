@@ -2,21 +2,29 @@ import os
 import sqlite3
 
 
-DB_PATH = os.path.join("mb", "chefmate.db")
-# Fix path: require db/chefmate.db
-DB_PATH = os.path.join("db", "chefmate.db")
+DEFAULT_DB_PATH = os.path.join("db", "chefmate.db")
+
+
+def get_db_path() -> str:
+    """Return the effective database path.
+
+    Tests (or deployments) may override the default by setting CHEFMATE_DB.
+    """
+    return os.environ.get("CHEFMATE_DB", DEFAULT_DB_PATH)
 
 
 def get_conn():
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    db_path = get_db_path()
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db():
     """Create the recipes table if database doesn't exist."""
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    db_path = get_db_path()
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
     conn = get_conn()
     with conn:
         conn.execute("""
