@@ -10,12 +10,36 @@ init_db()
 
 @app.route("/", methods=["GET"])
 def index():
+    sort = request.args.get("sort")
+    if sort not in {"prep_time_asc", "prep_time_desc"}:
+        sort = None
+
+    base_query = "SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes"
+
+    # Optional ORDER BY
+    # Numeric-safe ordering:
+    # - Cast numeric values to integer for sorting
+    # - Push missing/blank/non-numeric values to the bottom for both ASC and DESC
+    order_by = ""
+    if sort in {"prep_time_asc", "prep_time_desc"}:
+        direction = "ASC" if sort == "prep_time_asc" else "DESC"
+        order_by = f"""
+        ORDER BY
+            CASE
+                WHEN TRIM(COALESCE(prep_time_minutes, '')) != ''
+                     AND NOT TRIM(prep_time_minutes) GLOB '*[^0-9]*'
+                THEN 0 ELSE 1
+            END ASC,
+            CAST(prep_time_minutes AS INTEGER) {direction},
+            id ASC
+        """
+
+    query = f"{base_query}{order_by}"
+
     conn = get_conn()
-    recipes = conn.execute(
-        "SELECT id, title, ingredients, instructions, prep_time_minutes FROM recipes"
-    ).fetchall()
+    recipes = conn.execute(query).fetchall()
     conn.close()
-    return render_template("index.html", recipes=recipes)
+    return render_template("index.html", recipes=recipes, sort=sort)
 
 
 @app.route("/add", methods=["GET"])
