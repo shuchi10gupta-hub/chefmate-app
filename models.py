@@ -2,6 +2,8 @@ import os
 import sqlite3
 
 
+DB_PATH = os.path.join("mb", "chefmate.db")
+# Fix path: require db/chefmate.db
 DB_PATH = os.path.join("db", "chefmate.db")
 
 
