@@ -1,35 +1,36 @@
+import importlib
 import os
+import tempfile
 import unittest
-
-import app as chefmate_app
+from unittest.mock import patch
 
 
 class PrepTimeSortTestCase(unittest.TestCase):
     def setUp(self):
-        # Isolate DB per test run
-        self._db_path = os.path.abspath("test_chefmate.db")
-        os.environ["CHEFMATE_DB"] = self._db_path
+        # Isolate DB per test run by patching models.DB_PATH BEFORE importing app
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._db_path = os.path.join(self._tmpdir.name, "chefmate_test.db")
 
-        # Re-init DB for each test
-        chefmate_app.init_db()
+        self._patcher = patch("models.DB_PATH", self._db_path)
+        self._patcher.start()
 
-        self.app = chefmate_app.app
+        # app.py calls init_db() on import, so import/reload within patch context
+        import app as chefmate_app  # noqa: WPS433
+
+        self.chefmate_app = importlib.reload(chefmate_app)
+
+        self.app = self.chefmate_app.app
         self.app.config.update({"TESTING": True})
         self.client = self.app.test_client()
 
         self._seed_recipes()
 
     def tearDown(self):
-        try:
-            os.remove(self._db_path)
-        except FileNotFoundError:
-            pass
-
-        # Avoid leaking env to other tests
-        os.environ.pop("CHEFMATE_DB", None)
+        self._patcher.stop()
+        self._tmpdir.cleanup()
 
     def _seed_recipes(self):
-        conn = chefmate_app.get_conn()
+        conn = self.chefmate_app.get_conn()
         with conn:
             conn.execute(
                 "INSERT INTO recipes (title, ingredients, instructions, prep_time_minutes) VALUES (?, ?, ?, ?)",
@@ -52,6 +53,10 @@ class PrepTimeSortTestCase(unittest.TestCase):
                 "INSERT INTO recipes (title, ingredients, instructions, prep_time_minutes) VALUES (?, ?, ?, ?)",
                 ("tnonnum", "i", "ins", "abc"),
             )
+            conn.execute(
+                "INSERT INTO recipes (title, ingredients, instructions, prep_time_minutes) VALUES (?, ?, ?, ?)",
+                ("tonehour", "i", "ins", "1 hour"),
+            )
         conn.close()
 
     def _assert_titles_in_order(self, html: str, titles: list[str]):
@@ -71,6 +76,7 @@ class PrepTimeSortTestCase(unittest.TestCase):
         # invalid/blank should be after numeric
         self.assertGreater(html.find(">tblank<"), html.find(">t120<"))
         self.assertGreater(html.find(">tnonnum<"), html.find(">t120<"))
+        self.assertGreater(html.find(">tonehour<"), html.find(">t120<"))
 
     def test_sort_prep_time_desc_invalid_last(self):
         resp = self.client.get("/?sort=prep_time_desc")
@@ -81,6 +87,7 @@ class PrepTimeSortTestCase(unittest.TestCase):
         # invalid/blank should be after numeric
         self.assertGreater(html.find(">tblank<"), html.find(">t5<"))
         self.assertGreater(html.find(">tnonnum<"), html.find(">t5<"))
+        self.assertGreater(html.find(">tonehour<"), html.find(">t5<"))
 
 
 if __name__ == "__main__":
