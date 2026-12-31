@@ -13,6 +13,22 @@
       <a href="{{ url_for('add_recipe_form') }}">Add a recipe</a>
     </p>
 
+    <form method="get" action="{{ url_for('index') }}" class="sort-controls">
+      <label for="sort">Sort:</label>
+      <select id="sort" name="sort" onchange="this.form.submit()">
+        <option value="" {% if not sort %}selected{% endif %}>(default)</option>
+        <option value="prep_time_asc" {% if sort == 'prep_time_asc' %}selected{% endif %}>
+          Prep Time: Shortest to Longest
+        </option>
+        <option value="prep_time_desc" {% if sort == 'prep_time_desc' %}selected{% endif %}>
+          Prep Time: Longest to Shortest
+        </option>
+      </select>
+      <noscript>
+        <button type="submit">Apply</button>
+      </noscript>
+    </form>
+
     <table>
       <thead>
         <tr>
