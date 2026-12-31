@@ -27,7 +27,7 @@ def index():
         ORDER BY
             CASE
                 WHEN TRIM(COALESCE(prep_time_minutes, '')) != ''
-                     AND TRIM(prep_time_minutes) GLOB '[0-9]*'
+                     AND NOT TRIM(prep_time_minutes) GLOB '*[^0-9]*'
                 THEN 0 ELSE 1
             END ASC,
             CAST(prep_time_minutes AS INTEGER) {direction},
